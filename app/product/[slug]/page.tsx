@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import type { Metadata } from "next";
 import ProductClient from "../ProductClient";
 import { wc } from "@/lib/woocommerce";
@@ -9,14 +10,10 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-async function getProductBySlug(slug: string): Promise<WCProduct | null> {
-  try {
-    const product = await wc.getProductBySlug(slug);
-    return product?.id ? product : null;
-  } catch {
-    return null;
-  }
-}
+const getProductBySlug = cache(async (slug: string): Promise<WCProduct | null> => {
+  const product = await wc.getProductBySlug(slug);
+  return product?.id ? product : null;
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

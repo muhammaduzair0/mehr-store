@@ -59,7 +59,7 @@ export default function Home() {
           </ul>
           <Link href="/inspired-by" className="home-intro-all">See every designer match &rarr;</Link>
           <ul className="home-intro-trust">
-            <li>40% parfum · 50 ml</li>
+            <li>40% parfum · 30 ml and 50 ml</li>
             <li>Cash on delivery across Pakistan</li>
             <li><Link href="/perfumes-in-karachi">1–2 day delivery in Karachi</Link></li>
           </ul>
@@ -83,7 +83,7 @@ export default function Home() {
             <span key={i} style={{ display: "contents" }}>
               <span>Clean ingredients</span><span>·</span>
               <span>40% concentration</span><span>·</span>
-              <span>Free delivery across Pakistan</span><span>·</span>
+              <span>Free delivery on orders of Rs. 5,000 or more</span><span>·</span>
               <span>1–2 day delivery in Karachi</span><span>·</span>
             </span>
           ))}

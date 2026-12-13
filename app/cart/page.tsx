@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SHIP_COST } from "@/lib/data";
+import { deliveryCost } from "@/lib/data";
 import { money } from "@/lib/format";
 import { AddressBook, Auth, Cart, Orders, useAddress, useCart, useUser } from "@/lib/store";
 import ProductGrid from "@/components/ProductGrid";
@@ -138,9 +138,8 @@ export default function CartPage() {
     window.scrollTo(0, 0);
   }
 
-  // Free delivery on every order, with or without a coupon.
   const discounted   = subtotal - discount;
-  const shipCharged  = SHIP_COST;
+  const shipCharged  = deliveryCost(subtotal);
   const orderTotal   = discounted + shipCharged;
 
 async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
@@ -221,11 +220,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
           ...(i.variationId ? { variation_id: i.variationId } : {}),
           quantity: i.qty,
         })),
-        shipping_lines: [{
-          method_id:    "free_shipping",
-          method_title: "Free delivery",
-          total:        String(shipCharged),
-        }],
+        expected_delivery: shipCharged,
         coupon_lines: coupon ? [{ code: coupon.code }] : [],
       }),
     });
@@ -329,7 +324,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
                 <OrderSummary
                   items={items}
                   subtotal={subtotal}
-                  shipCost={SHIP_COST}
+                  shipCost={shipCharged}
                   coupon={coupon}
                   discount={discount}
                   couponInput={couponInput}
@@ -444,7 +439,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
                     <strong>Delivery</strong>
                     <em>Karachi 1–2 days · rest of Pakistan 3–5 days</em>
                   </span>
-                  <span className="ship-price">Free</span>
+                  <span className="ship-price">{shipCharged ? money(shipCharged) : "Free"}</span>
                 </label>
               </fieldset>
               <fieldset>
@@ -465,7 +460,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
               <OrderSummary
                 items={items}
                 subtotal={subtotal}
-                shipCost={SHIP_COST}
+                shipCost={shipCharged}
                 coupon={coupon}
                 discount={discount}
                 couponInput={couponInput}
@@ -566,13 +561,13 @@ function OrderSummary({
       )}
       <div className="summary-row">
         <span>Shipping</span>
-        <span className="tnum">Free</span>
+        <span className="tnum">{shipCost ? money(shipCost) : "Free"}</span>
       </div>
       <div className="summary-row total">
         <span>Total</span>
         <span className="tnum">{money(total)}</span>
       </div>
-      <p className="ship-note">Free delivery anywhere in Pakistan · Cash on delivery</p>
+      <p className="ship-note">Free delivery on orders of Rs. 5,000 or more · Cash on delivery</p>
     </>
   );
 }

@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   if (featured === "true") {
     return {
       title: "Best-Selling Perfumes in Pakistan | Mehr",
-      description: "Mehr's best-selling perfumes in Pakistan — Majesty, Elia, Kafka and more. Long-lasting 40% parfum, free delivery and cash on delivery nationwide.",
+      description: "Mehr's best-selling perfumes in Pakistan — Majesty, Elia, Kafka and more. Long-lasting 40% parfum, free delivery on orders of Rs. 5,000 or more and cash on delivery nationwide.",
       alternates: { canonical: "/shop?featured=true" },
     };
   }
@@ -35,7 +35,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     const name = CATEGORY_TITLE[category] || `${titleCase(category)} Perfumes`;
     return {
       title: `${name} in Pakistan — Long-Lasting | Mehr`,
-      description: `Shop Mehr's ${name.toLowerCase()} in Pakistan — long-lasting 40% parfum impressions, free delivery, 1–2 days in Karachi and cash on delivery nationwide.`,
+      description: `Shop Mehr's ${name.toLowerCase()} in Pakistan — long-lasting 40% parfum impressions, free delivery on orders of Rs. 5,000 or more, 1–2 days in Karachi and cash on delivery nationwide.`,
       alternates: { canonical: `/shop?category=${encodeURIComponent(category)}` },
     };
   }
@@ -58,7 +58,7 @@ const CATEGORY_BANNER_TITLES: Record<string, string> = {
 
 export default async function ShopPage() {
   const [productsData, categoriesData, bannerEntries] = await Promise.all([
-    wc.getProducts({ per_page: "100" }).catch(() => []),
+    wc.getProducts({ per_page: "100", status: "publish" }),
     wc.getCategories().catch(() => []),
     Promise.all(
       Object.entries(CATEGORY_BANNER_TITLES).map(async ([slug, title]) => {

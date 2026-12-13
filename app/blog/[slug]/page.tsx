@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import type { Metadata } from "next";
 import {
   wp,
@@ -15,6 +16,8 @@ import {
 } from "@/lib/wordpress";
 
 export const revalidate = 300;
+
+const getPostBySlug = cache((slug: string) => wp.getPostBySlug(slug));
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -35,7 +38,7 @@ async function getRelated(post: WPPost & { categories?: number[] }): Promise<WPP
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await wp.getPostBySlug(slug).catch(() => null);
+  const post = await getPostBySlug(slug);
   if (!post) return { title: "Journal — Mehr" };
 
   const description = truncateText(stripHtml(post.excerpt.rendered));
@@ -69,7 +72,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = await wp.getPostBySlug(slug).catch(() => null);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
 
   const image = featuredImage(post);

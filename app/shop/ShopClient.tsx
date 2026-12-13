@@ -39,7 +39,7 @@ const CATEGORY_SEO: Record<string, { h2: string; body: ReactNode }> = {
         by Azzaro Wanted) is the summer daily; <Link href="/product/humnafas">Humnafas</Link> (Office for Men) is the clean office scent;
         <Link href="/product/amour">Amour</Link> (Stronger With You Intensely) and <Link href="/product/memory-of-you">Memory of You</Link> (Afnan 9PM Elixir)
         are for evenings; and <Link href="/product/timeless-aura">Timeless Aura</Link> (Oud for Greatness), <Link href="/product/kafka">Kafka</Link> (Marj)
-        and <Link href="/product/07">07</Link> (Reef 33) bring oud and saffron. Delivery is free anywhere in Pakistan — 1–2 days in
+        and <Link href="/product/07">07</Link> (Reef 33) bring oud and saffron. Delivery is free on orders of Rs. 5,000 or more — 1–2 days in
         Karachi — with cash on delivery.
       </>
     ),
@@ -51,7 +51,7 @@ const CATEGORY_SEO: Record<string, { h2: string; body: ReactNode }> = {
         Mehr&rsquo;s women&rsquo;s perfumes are 40% parfum impressions of the fragrances women in Pakistan love most.
         <Link href="/product/velvet-sky">Velvet Sky</Link> is inspired by Carolina Herrera Good Girl, <Link href="/product/moonlight">Moonlight</Link> by YSL
         Black Opium, <Link href="/product/whisper">Whisper</Link> by YSL Libre, and <Link href="/product/arwaah">Arwaah</Link> by Tom Ford Black Orchid.
-        Each is a 50 ml bottle made in Karachi, delivered free across Pakistan with cash on delivery — a
+        Each comes in 30 ml and 50 ml bottles made in Karachi, delivered across Pakistan with cash on delivery — a
         favourite for Eid, weddings and gifting.
       </>
     ),
@@ -63,8 +63,8 @@ const CATEGORY_SEO: Record<string, { h2: string; body: ReactNode }> = {
         Fragrances anyone can wear: <Link href="/product/elia">Elia</Link> (inspired by Baccarat Rouge 540), <Link href="/product/majesty">Majesty</Link>
         (Gissah Imperial Valley), <Link href="/product/kafka">Kafka</Link> (Ahmed Al Maghribi Marj), <Link href="/product/07">07</Link> (Reef 33),
         <Link href="/product/arwaah">Arwaah</Link> (Tom Ford Black Orchid), <Link href="/product/vasl">Vasl</Link>, <Link href="/product/amour">Amour</Link> and
-        <Link href="/product/memory-of-you">Memory of You</Link>. All are 40% parfum, 50 ml, made in Karachi and delivered across
-        Pakistan free, with cash on delivery.
+        <Link href="/product/memory-of-you">Memory of You</Link>. All are 40% parfum, available in 30 ml and 50 ml, made in Karachi and delivered across
+        Pakistan, with cash on delivery.
       </>
     ),
   },
@@ -198,7 +198,7 @@ export default function ShopClient({ initialProducts, initialCategories, categor
             <ul className="attr-strip">
               <li>40% parfum concentration</li>
               <li>Cash on Delivery</li>
-              <li>Free delivery</li>
+              <li>Free delivery on orders of Rs. 5,000 or more</li>
             </ul>
           </div>
         </section>

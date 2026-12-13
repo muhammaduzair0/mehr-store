@@ -26,7 +26,7 @@ const FAQS = [
   },
   {
     q: "How much is delivery?",
-    a: `Delivery is free on every order, anywhere in Pakistan.`,
+    a: `Delivery across Pakistan costs Rs. 200 and is free on orders of Rs. 5,000 or more before coupons.`,
   },
   {
     q: "Can I change or cancel my order?",

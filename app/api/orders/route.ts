@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { deliveryCost } from '@/lib/data'
+import { currentPrice } from '@/lib/price'
 import { wc } from '@/lib/woocommerce'
 import { sendMail } from '@/lib/mailer'
 import { orderConfirmationEmail } from '@/lib/emails'
@@ -68,11 +70,30 @@ export async function POST(req: NextRequest) {
     }
     body.billing.phone = phoneDigits
 
-    // Enforce free delivery even for older checkout clients sending a flat rate.
+    type OrderItem = { product_id: number; variation_id?: number; quantity: number }
+    const items: OrderItem[] = body.line_items
+    const positiveInteger = (value: number) => Number.isSafeInteger(value) && value > 0
+    if (items.some(item => !item || !positiveInteger(item.product_id) || !positiveInteger(item.quantity)
+      || (item.variation_id != null && item.variation_id !== 0 && !positiveInteger(item.variation_id)))) {
+      return NextResponse.json({ error: 'Invalid order item or quantity' }, { status: 400 })
+    }
+
+    const lineTotals = await Promise.all(items.map(async item => {
+      const product = item.variation_id
+        ? await wc.getVariation(item.product_id, item.variation_id)
+        : await wc.getProduct(item.product_id)
+      return currentPrice(product) * item.quantity
+    }))
+    const shipping = deliveryCost(lineTotals.reduce((sum, line) => sum + line, 0))
+    if (body.expected_delivery !== undefined && body.expected_delivery !== shipping) {
+      return NextResponse.json({ error: 'Delivery has changed. Refresh your cart and review the current product prices.' }, { status: 409 })
+    }
+    delete body.expected_delivery
+    body.line_items = items.map(({ product_id, variation_id, quantity }) => ({ product_id, variation_id, quantity }))
     body.shipping_lines = [{
-      method_id: 'free_shipping',
-      method_title: 'Free delivery',
-      total: '0',
+      method_id: shipping ? 'flat_rate' : 'free_shipping',
+      method_title: shipping ? 'Standard delivery' : 'Free delivery',
+      total: String(shipping),
     }]
 
     const order = await wc.createOrder(body)

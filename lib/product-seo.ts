@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { WCProduct } from "@/lib/types";
 import { SITE_URL } from "@/lib/site";
 import { decodeEntities } from "@/lib/wordpress";
-import { SHIP_COST } from "@/lib/data";
+import { deliveryCost } from "@/lib/data";
 import { inspiredBy, displayName } from "@/lib/inspired";
 import { currentPrice } from "@/lib/price";
 
@@ -26,6 +26,9 @@ export function buildProductMetadata(product: WCProduct): Metadata {
   const name = displayName(product.name);
   const inspired = inspiredBy(product);
   const price = currentPrice(product);
+  const sizes = product.attributes?.find((attribute) => attribute.name === "Size")?.options;
+  const sizeText = sizes?.length ? sizes.join(" / ") : "50 ml";
+  const pricePrefix = product.type === "variable" ? "from Rs" : "Rs";
 
   // The designer name goes in the <title>/description (what people search for:
   // "Baccarat Rouge 540 impression Pakistan") but never in the product name
@@ -39,8 +42,8 @@ export function buildProductMetadata(product: WCProduct): Metadata {
     : `${name} — Mehr`;
   const description = inspired
     ? truncate(
-        `${name} by Mehr — a long-lasting ${inspired} impression. 40% parfum, 50 ml${
-          price ? `, Rs ${price.toLocaleString("en-PK")}` : ""
+        `${name} by Mehr — a long-lasting ${inspired} impression. 40% parfum, ${sizeText}${
+          price ? `, ${pricePrefix} ${price.toLocaleString("en-PK")}` : ""
         }. Cash on delivery & 1–2 day delivery in Karachi.`
       )
     : truncate(plainText(product.short_description || product.description || ""));
@@ -75,7 +78,7 @@ export function buildProductMetadata(product: WCProduct): Metadata {
 function shippingDetails(price: number) {
   return {
     "@type": "OfferShippingDetails",
-    shippingRate: { "@type": "MonetaryAmount", value: SHIP_COST, currency: "PKR" },
+    shippingRate: { "@type": "MonetaryAmount", value: deliveryCost(price), currency: "PKR" },
     shippingDestination: { "@type": "DefinedRegion", addressCountry: "PK" },
     deliveryTime: {
       "@type": "ShippingDeliveryTime",

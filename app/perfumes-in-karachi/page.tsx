@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: "How much is delivery in Karachi?",
-    a: `Delivery is free on every order, anywhere in Karachi and the rest of Pakistan.`,
+    a: `Delivery costs Rs. 200 across Pakistan and is free on orders of Rs. 5,000 or more before coupons.`,
   },
   {
     q: "Are Mehr perfumes long-lasting in Karachi's heat and humidity?",
@@ -116,8 +116,8 @@ export default async function KarachiPage() {
         <ul className="pdp-assure karachi-points">
           <li>1–2 day delivery anywhere in Karachi</li>
           <li>Cash on delivery — pay when it arrives</li>
-          <li>Free delivery</li>
-          <li>40% parfum concentration, 50 ml bottles</li>
+          <li>Free delivery on orders of Rs. 5,000 or more</li>
+          <li>40% parfum concentration, available in 30 ml and 50 ml bottles</li>
         </ul>
 
         {star && (

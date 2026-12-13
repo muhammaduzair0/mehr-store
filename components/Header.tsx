@@ -24,7 +24,7 @@ export default function Header() {
           </>
         ) : (
           <>
-            Free delivery across Pakistan · Cash on delivery ·{" "}
+            Free delivery on orders of Rs. 5,000 or more · Cash on delivery ·{" "}
             <Link href="/shop">Shop now</Link>
           </>
         )}

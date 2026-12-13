@@ -19,8 +19,11 @@ export const wc = {
   getProduct: (id: number) =>
     axios.get(`${BASE_URL}/products/${id}`, { headers }).then(r => r.data),
 
+  getVariation: (productId: number, variationId: number) =>
+    axios.get(`${BASE_URL}/products/${productId}/variations/${variationId}`, { headers }).then(r => r.data),
+
   getProductBySlug: (slug: string) =>
-    axios.get(`${BASE_URL}/products`, { headers, params: { slug } }).then(r => r.data[0]),
+    axios.get(`${BASE_URL}/products`, { headers, params: { slug, status: 'publish' } }).then(r => r.data[0]),
 
   createProduct: (data: object) =>
     axios.post(`${BASE_URL}/products`, data, { headers }).then(r => r.data),

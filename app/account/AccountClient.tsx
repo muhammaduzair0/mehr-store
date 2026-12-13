@@ -362,7 +362,7 @@ export default function AccountClient() {
                   </button>
                   <Link className="ov-stat" href="/shipping-returns">
                     <span className="serif-num">Free</span>
-                    <span>Delivery across Pakistan</span>
+                    <span>Delivery on orders of Rs. 5,000 or more</span>
                   </Link>
                 </div>
                 <h2 className="acct-h">Most recent order</h2>

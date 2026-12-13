@@ -2,7 +2,7 @@ import { wc } from "@/lib/woocommerce";
 import { SITE_URL } from "@/lib/site";
 import { decodeEntities } from "@/lib/wordpress";
 import { displayName } from "@/lib/inspired";
-import { SHIP_COST } from "@/lib/data";
+import { deliveryCost } from "@/lib/data";
 import type { WCProduct } from "@/lib/types";
 
 // Google Merchant Center product feed (RSS 2.0 + g: namespace).
@@ -61,7 +61,7 @@ function item(p: WCProduct): string {
       <g:shipping>
         <g:country>PK</g:country>
         <g:service>Standard</g:service>
-        <g:price>${SHIP_COST.toFixed(2)} PKR</g:price>
+        <g:price>${deliveryCost(onSale ? Number(p.sale_price) : regular).toFixed(2)} PKR</g:price>
         <g:min_handling_time>1</g:min_handling_time>
         <g:max_handling_time>2</g:max_handling_time>
         <g:min_transit_time>1</g:min_transit_time>

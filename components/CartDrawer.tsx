@@ -94,7 +94,7 @@ export default function CartDrawer() {
               <span className="tnum">{money(subtotal)}</span>
             </div>
             <p className="ship-note">
-              Free delivery anywhere in Pakistan.
+              Free delivery on orders of Rs. 5,000 or more.
             </p>
             <Link className="btn btn-primary btn-block" href="/cart" onClick={CartDrawerUI.close}>
               Checkout

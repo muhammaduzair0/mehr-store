@@ -208,7 +208,10 @@ export default function ProductClient({ product, related, initialReviews, initia
   // default to that instead of requiring a "Size" attribute set per product in
   // wp-admin, but still defer to real attribute data if it's ever added.
   const infoSizes        = !isVariable ? product.attributes?.find((a) => a.name === "Size")?.options || ["50ml"] : [];
-  const activeSize       = size ?? variableSizes[0] ?? null;
+  // Open on the 50ml bottle when the product has one; WooCommerce lists sizes
+  // smallest-first, so falling back to [0] would otherwise pick 30ml.
+  const defaultSize      = variableSizes.find((s) => /\b50\s*ml\b/i.test(s)) ?? variableSizes[0] ?? null;
+  const activeSize       = size ?? defaultSize;
   const activeVariation  = isVariable ? variations.find((v) => variationOption(v) === activeSize) ?? variations[0] : null;
 
   const displayPrice    = activeVariation ?? product;
@@ -415,7 +418,7 @@ export default function ProductClient({ product, related, initialReviews, initia
             </div>
 
             <ul className="pdp-assure">
-              <li>Free delivery anywhere in Pakistan</li>
+              <li>Free delivery on orders of Rs. 5,000 or more</li>
               <li>Cash on Delivery available nationwide</li>
               <li>100% authentic — shipped direct from Mehr</li>
             </ul>
@@ -435,7 +438,7 @@ export default function ProductClient({ product, related, initialReviews, initia
               <AccordionItem title="Shipping &amp; returns">
                 <p>
                   Karachi orders arrive in 1–2 business days; the rest of Pakistan in 3–5 business days.
-                  Delivery is free on every order, anywhere in Pakistan. Cash on Delivery is
+                  Delivery across Pakistan costs Rs. 200 and is free on orders of Rs. 5,000 or more before coupons. Cash on Delivery is
                   available at checkout.
                 </p>
               </AccordionItem>
