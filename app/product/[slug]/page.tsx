@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import ProductClient from "../ProductClient";
 import { wc } from "@/lib/woocommerce";
 import type { WCProduct, WCVariation } from "@/lib/types";
-import { buildProductMetadata, buildProductJsonLd, publicReview } from "@/lib/product-seo";
+import { buildProductMetadata, buildProductJsonLd, buildProductBreadcrumbJsonLd, publicReview } from "@/lib/product-seo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -55,6 +55,10 @@ export default async function ProductPage({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(product)) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductBreadcrumbJsonLd(product)) }}
       />
       <ProductClient
         product={product}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import ShopClient from "./ShopClient";
 import { wc } from "@/lib/woocommerce";
 import type { WCProduct, WCCategory } from "@/lib/types";
+import { SITE_URL } from "@/lib/site";
 
 type Props = {
   searchParams: Promise<{ category?: string; featured?: string }>;
@@ -56,7 +57,25 @@ const CATEGORY_BANNER_TITLES: Record<string, string> = {
   unisex: "Category-Unisex",
 };
 
-export default async function ShopPage() {
+function breadcrumbJsonLd(category?: string, featured?: string) {
+  const trail = [
+    { name: "Home", item: `${SITE_URL}/` },
+    { name: "Shop", item: `${SITE_URL}/shop` },
+    ...(featured === "true"
+      ? [{ name: "Best Sellers", item: `${SITE_URL}/shop?featured=true` }]
+      : category
+      ? [{ name: CATEGORY_TITLE[category] || titleCase(category), item: `${SITE_URL}/shop?category=${encodeURIComponent(category)}` }]
+      : []),
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: t.item })),
+  };
+}
+
+export default async function ShopPage({ searchParams }: Props) {
+  const { category, featured } = await searchParams;
   const [productsData, categoriesData, bannerEntries] = await Promise.all([
     wc.getProducts({ per_page: "100", status: "publish" }),
     wc.getCategories().catch(() => []),
@@ -77,8 +96,14 @@ export default async function ShopPage() {
   );
 
   return (
-    <Suspense fallback={null}>
-      <ShopClient initialProducts={products} initialCategories={categories} categoryBanners={categoryBanners} />
-    </Suspense>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(category, featured)) }}
+      />
+      <Suspense fallback={null}>
+        <ShopClient initialProducts={products} initialCategories={categories} categoryBanners={categoryBanners} />
+      </Suspense>
+    </>
   );
 }

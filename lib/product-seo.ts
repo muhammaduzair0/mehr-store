@@ -133,6 +133,24 @@ export function buildProductJsonLd(product: WCProduct) {
   };
 }
 
+// Home > Shop > [Category] > Product trail — lets Google show the breadcrumb
+// path in search results instead of the raw /product/<slug> URL, and signals
+// the product's place in the category hierarchy for crawling.
+export function buildProductBreadcrumbJsonLd(product: WCProduct) {
+  const category = product.categories?.find((c) => c.slug !== "uncategorized");
+  const trail = [
+    { name: "Home", item: `${SITE_URL}/` },
+    { name: "Shop", item: `${SITE_URL}/shop` },
+    ...(category ? [{ name: category.name, item: `${SITE_URL}/shop?category=${category.slug}` }] : []),
+    { name: displayName(product.name), item: `${SITE_URL}/product/${product.slug}` },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, item: t.item })),
+  };
+}
+
 // WooCommerce review objects include reviewer_email — never forward that to
 // the client, the PDP only ever renders these public fields.
 export function publicReview(r: any) {
