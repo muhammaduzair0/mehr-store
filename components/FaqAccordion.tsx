@@ -19,7 +19,10 @@ export default function FaqAccordion({ items, defaultOpen = 0 }: { items: FaqIte
             {item.q}
             <span className={"faq-plus" + (open === i ? " open" : "")} aria-hidden="true" />
           </button>
-          {open === i && <div className="faq-a">{item.a}</div>}
+          {/* Every answer stays in the HTML (closed ones are `hidden`), so
+              search engines can read and index all of them — not only the
+              one that happens to be open on first render. */}
+          <div className="faq-a" hidden={open !== i}>{item.a}</div>
         </div>
       ))}
     </div>

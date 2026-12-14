@@ -76,6 +76,8 @@ export default function Footer() {
               <li><Link href="/contact">Contact Us</Link></li>
               <li><Link href="/shipping-returns">Shipping &amp; Returns</Link></li>
               <li><Link href="/perfumes-in-karachi">Perfume Delivery in Karachi</Link></li>
+              <li><Link href="/perfumes-in-lahore">Perfume Delivery in Lahore</Link></li>
+              <li><Link href="/perfumes-in-islamabad">Perfume Delivery in Islamabad</Link></li>
               <li><Link href="/find-your-scent">Find Your Scent</Link></li>
               <li><Link href="/faq">FAQ</Link></li>
             </ul>

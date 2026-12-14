@@ -3,7 +3,8 @@ import { SITE_URL } from "@/lib/site";
 import { decodeEntities } from "@/lib/wordpress";
 import { displayName } from "@/lib/inspired";
 import { deliveryCost } from "@/lib/data";
-import type { WCProduct } from "@/lib/types";
+import type { WCProduct, WCVariation } from "@/lib/types";
+import { sizeOf, sizeSlug } from "@/lib/variant";
 
 // Google Merchant Center product feed (RSS 2.0 + g: namespace).
 // Add https://themehr.net/merchant-feed.xml in Merchant Center as a
@@ -28,25 +29,34 @@ function gender(p: WCProduct): string {
   return "unisex";
 }
 
-function item(p: WCProduct): string {
+// One feed item per bottle size. Variable products get an item per variation
+// (grouped by item_group_id) with that size's own price and a ?size= link that
+// opens the PDP on it — the product-level price is WooCommerce's minimum (the
+// 30 ml), which would mismatch a "50 ml" listing and get it disapproved.
+function item(p: WCProduct, v?: WCVariation): string {
   const name = displayName(p.name);
-  const regular = Number(p.regular_price || p.price) || 0;
-  const onSale = p.on_sale && Number(p.sale_price) > 0 && Number(p.sale_price) < regular;
+  const size = v ? sizeOf(v) : "50 ml";
+  const src = v ?? p;
+  const regular = Number(src.regular_price || src.price) || 0;
+  const onSale = src.on_sale && Number(src.sale_price) > 0 && Number(src.sale_price) < regular;
   const desc = plain(p.description || p.short_description || "") ||
-    `${name} by Mehr — a long-lasting 40% parfum, 50 ml.`;
-  const [img, ...more] = [...new Set(p.images.map((i) => i.src))];
+    `${name} by Mehr — a long-lasting 40% parfum, ${size}.`;
+  const [img, ...more] = [...new Set([v?.image?.src, ...p.images.map((i) => i.src)].filter(Boolean) as string[])];
   const saleDates =
     onSale && p.date_on_sale_from_gmt && p.date_on_sale_to_gmt
       ? `<g:sale_price_effective_date>${p.date_on_sale_from_gmt}Z/${p.date_on_sale_to_gmt}Z</g:sale_price_effective_date>`
       : "";
+  const id = v ? `${p.sku || p.id}-${v.sku || v.id}` : p.sku || String(p.id);
+  const link = v ? `${SITE_URL}/product/${p.slug}?size=${sizeSlug(size)}` : `${SITE_URL}/product/${p.slug}`;
   return `    <item>
-      <g:id>${esc(p.sku || String(p.id))}</g:id>
-      <g:title>${esc(`${name} Eau de Parfum 50 ml – Mehr`)}</g:title>
+      <g:id>${esc(id)}</g:id>
+      ${v ? `<g:item_group_id>${esc(p.sku || String(p.id))}</g:item_group_id>` : ""}
+      <g:title>${esc(`${name} Perfume ${size} – Mehr`)}</g:title>
       <g:description>${esc(desc.slice(0, 4900))}</g:description>
-      <g:link>${SITE_URL}/product/${p.slug}</g:link>
+      <g:link>${esc(link)}</g:link>
       ${img ? `<g:image_link>${esc(img)}</g:image_link>` : ""}
       ${more.slice(0, 10).map((m) => `<g:additional_image_link>${esc(m)}</g:additional_image_link>`).join("\n      ")}
-      <g:availability>${p.stock_status === "outofstock" ? "out_of_stock" : p.stock_status === "onbackorder" ? "backorder" : "in_stock"}</g:availability>
+      <g:availability>${src.stock_status === "outofstock" ? "out_of_stock" : src.stock_status === "onbackorder" ? "backorder" : "in_stock"}</g:availability>
       <g:price>${regular.toFixed(2)} PKR</g:price>
       ${onSale ? `<g:sale_price>${Number(p.sale_price).toFixed(2)} PKR</g:sale_price>` : ""}
       ${saleDates}
@@ -57,7 +67,7 @@ function item(p: WCProduct): string {
       <g:product_type>Fragrance &gt; ${esc(p.categories.map((c) => c.name).join(", ") || "Perfume")}</g:product_type>
       <g:gender>${gender(p)}</g:gender>
       <g:age_group>adult</g:age_group>
-      <g:size>50 ml</g:size>
+      <g:size>${esc(size)}</g:size>
       <g:shipping>
         <g:country>PK</g:country>
         <g:service>Standard</g:service>
@@ -74,9 +84,21 @@ export async function GET() {
   const products: WCProduct[] = await wc
     .getProducts({ per_page: "100", status: "publish" })
     .catch(() => []);
-  const items = products
-    .filter((p) => p.catalog_visibility !== "hidden" && (p.price || p.regular_price))
-    .map(item)
+  const visible = products.filter((p) => p.catalog_visibility !== "hidden" && (p.price || p.regular_price));
+  const items = (
+    await Promise.all(
+      visible.map(async (p) => {
+        if (p.type !== "variable") return [item(p)];
+        const variations: WCVariation[] = await wc
+          .getProductVariations(p.id, { per_page: "50" })
+          .catch(() => []);
+        const sellable = (Array.isArray(variations) ? variations : []).filter((v) => v.price || v.regular_price);
+        // No readable variations: skip rather than list a wrong-priced item.
+        return sellable.map((v) => item(p, v));
+      })
+    )
+  )
+    .flat()
     .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">

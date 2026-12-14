@@ -1,7 +1,7 @@
 import FaqAccordion from "@/components/FaqAccordion";
 
 export const metadata = {
-  title: "FAQ — Mehr",
+  title: "Perfume FAQs — Delivery, COD & Longevity in Pakistan | Mehr",
   description:
     "Answers about Mehr perfumes — how long they last, delivery times across Pakistan, cash on delivery, shipping costs and returns.",
   alternates: { canonical: "/faq" },

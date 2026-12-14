@@ -8,6 +8,7 @@ import { Cart } from "@/lib/store";
 import { discountPercent, money } from "@/lib/format";
 import ProductGrid from "@/components/ProductGrid";
 import { inspiredBy, INSPIRED_DISCLAIMER, COMPARISON_POST } from "@/lib/inspired";
+import { sizeOf as variationOption, pickDefaultSize } from "@/lib/variant";
 
 const NOTE_TIERS = [
   { key: "Top Notes", label: "Top" },
@@ -15,11 +16,6 @@ const NOTE_TIERS = [
   { key: "Base Notes", label: "Base" },
 ];
 
-/** The variation's selectable option — prefers a "Size" attribute, falls back to its first. */
-function variationOption(v: WCVariation): string {
-  const attr = v.attributes.find((a) => a.name.toLowerCase() === "size") || v.attributes[0];
-  return attr?.option || "";
-}
 
 function Stars({ rating }: { rating: number }) {
   const rounded = Math.round(rating);
@@ -154,9 +150,11 @@ interface ProductClientProps {
   related: WCProduct[];
   initialReviews: Review[];
   initialVariations: WCVariation[];
+  /** From the ?size= query param, e.g. "30ml". */
+  initialSize?: string | null;
 }
 
-export default function ProductClient({ product, related, initialReviews, initialVariations }: ProductClientProps) {
+export default function ProductClient({ product, related, initialReviews, initialVariations, initialSize }: ProductClientProps) {
   const [activeImg, setActiveImg] = useState(0);
   const [size, setSize]         = useState<string | null>(null);
   const [variations, setVariations] = useState<WCVariation[]>(initialVariations);
@@ -208,9 +206,10 @@ export default function ProductClient({ product, related, initialReviews, initia
   // default to that instead of requiring a "Size" attribute set per product in
   // wp-admin, but still defer to real attribute data if it's ever added.
   const infoSizes        = !isVariable ? product.attributes?.find((a) => a.name === "Size")?.options || ["50ml"] : [];
-  // Open on the 50ml bottle when the product has one; WooCommerce lists sizes
-  // smallest-first, so falling back to [0] would otherwise pick 30ml.
-  const defaultSize      = variableSizes.find((s) => /\b50\s*ml\b/i.test(s)) ?? variableSizes[0] ?? null;
+  // Open on the size named in the URL (?size=30ml — the links Google Shopping
+  // and the Product JSON-LD point at), else the 50ml bottle. WooCommerce lists
+  // sizes smallest-first, so falling back to [0] would otherwise pick 30ml.
+  const defaultSize      = pickDefaultSize(variableSizes, initialSize);
   const activeSize       = size ?? defaultSize;
   const activeVariation  = isVariable ? variations.find((v) => variationOption(v) === activeSize) ?? variations[0] : null;
 

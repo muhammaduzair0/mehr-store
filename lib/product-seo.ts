@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import type { WCProduct } from "@/lib/types";
+import type { WCProduct, WCVariation } from "@/lib/types";
+import { sizeOf, sizeSlug } from "@/lib/variant";
 import { SITE_URL } from "@/lib/site";
 import { decodeEntities } from "@/lib/wordpress";
 import { deliveryCost } from "@/lib/data";
@@ -96,32 +97,38 @@ const RETURN_POLICY = {
   returnMethod: "https://schema.org/ReturnByMail",
 };
 
-export function buildProductJsonLd(product: WCProduct) {
-  const price = String(currentPrice(product));
+function availability(stockStatus: string) {
+  return stockStatus === "outofstock"
+    ? "https://schema.org/OutOfStock"
+    : stockStatus === "onbackorder"
+    ? "https://schema.org/BackOrder"
+    : "https://schema.org/InStock";
+}
+
+function offer(price: number, stockStatus: string, url: string) {
   return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: product.images?.length ? product.images.map((i) => i.src) : undefined,
-    description: plainText(product.description || product.short_description || "") || undefined,
-    sku: product.sku || String(product.id),
-    brand: { "@type": "Brand", name: "Mehr" },
-    offers: {
-      "@type": "Offer",
-      url: `${SITE_URL}/product/${product.slug}`,
-      priceCurrency: "PKR",
-      price,
-      availability:
-        product.stock_status === "outofstock"
-          ? "https://schema.org/OutOfStock"
-          : product.stock_status === "onbackorder"
-          ? "https://schema.org/BackOrder"
-          : "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-      shippingDetails: shippingDetails(Number(price) || 0),
-      hasMerchantReturnPolicy: RETURN_POLICY,
-    },
-    ...(product.rating_count > 0
+    "@type": "Offer",
+    url,
+    priceCurrency: "PKR",
+    price: String(price),
+    availability: availability(stockStatus),
+    itemCondition: "https://schema.org/NewCondition",
+    shippingDetails: shippingDetails(price),
+    hasMerchantReturnPolicy: RETURN_POLICY,
+  };
+}
+
+// Variable products (30 ml / 50 ml) are a ProductGroup with one Product per
+// size, each with its own price and a ?size= URL that opens the PDP on that
+// bottle. A single Offer would give Google one price (WooCommerce's minimum,
+// the 30 ml) for a page that opens on 50 ml — a mismatch Google flags.
+export function buildProductJsonLd(product: WCProduct, variations: WCVariation[] = []) {
+  const url = `${SITE_URL}/product/${product.slug}`;
+  const images = product.images?.length ? product.images.map((i) => i.src) : undefined;
+  const description = plainText(product.description || product.short_description || "") || undefined;
+  const brand = { "@type": "Brand", name: "Mehr" };
+  const rating =
+    product.rating_count > 0
       ? {
           aggregateRating: {
             "@type": "AggregateRating",
@@ -129,7 +136,44 @@ export function buildProductJsonLd(product: WCProduct) {
             reviewCount: product.rating_count,
           },
         }
-      : {}),
+      : {};
+
+  if (product.type === "variable" && variations.length > 0) {
+    return {
+      "@context": "https://schema.org",
+      "@type": "ProductGroup",
+      name: product.name,
+      description,
+      image: images,
+      url,
+      brand,
+      productGroupID: product.sku || String(product.id),
+      variesBy: ["https://schema.org/size"],
+      hasVariant: variations.map((v) => {
+        const size = sizeOf(v);
+        return {
+          "@type": "Product",
+          name: `${product.name} ${size}`,
+          sku: v.sku || `${product.id}-${v.id}`,
+          size,
+          image: v.image?.src || images?.[0],
+          offers: offer(currentPrice(v), v.stock_status, `${url}?size=${sizeSlug(size)}`),
+        };
+      }),
+      ...rating,
+    };
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: images,
+    description,
+    sku: product.sku || String(product.id),
+    brand,
+    offers: offer(currentPrice(product), product.stock_status, url),
+    ...rating,
   };
 }
 

@@ -170,6 +170,12 @@ export default async function KarachiPage() {
         <section className="policy-block" style={{ marginTop: 40 }}>
           <h2 className="h-md" style={{ fontWeight: 300 }}>We deliver across Karachi</h2>
           <p className="muted karachi-areas">{AREAS.join(" · ")} — and every other area of Karachi.</p>
+          <p className="muted" style={{ marginTop: 10 }}>
+            Outside Karachi? We also deliver to{" "}
+            <Link className="ulink" href="/perfumes-in-lahore">Lahore</Link>,{" "}
+            <Link className="ulink" href="/perfumes-in-islamabad">Islamabad &amp; Rawalpindi</Link> and every city in
+            Pakistan in 3–5 days.
+          </p>
         </section>
 
         <section style={{ marginTop: 48 }}>

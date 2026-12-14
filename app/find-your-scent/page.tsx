@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Find Your Scent — Mehr",
+  title: "Perfume Quiz — Find Your Signature Scent | Mehr",
   description:
     "Take the Mehr scent quiz — answer a few quick questions and find the perfume that matches your style, season and occasion.",
   alternates: { canonical: "/find-your-scent" },

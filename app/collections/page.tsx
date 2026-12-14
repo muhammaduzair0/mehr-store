@@ -4,7 +4,7 @@ import { money } from "@/lib/format";
 import { wc } from "@/lib/woocommerce";
 
 export const metadata = {
-  title: "Collections — Mehr",
+  title: "Perfume Collections for Men, Women & Unisex | Mehr",
   description:
     "Explore Mehr's fragrance collections for men, women and unisex — long-lasting 40% parfum concentration perfumes, delivered across Pakistan.",
   alternates: { canonical: "/collections" },

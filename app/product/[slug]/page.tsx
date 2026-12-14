@@ -8,6 +8,7 @@ import { buildProductMetadata, buildProductJsonLd, buildProductBreadcrumbJsonLd,
 
 type Props = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ size?: string }>;
 };
 
 const getProductBySlug = cache(async (slug: string): Promise<WCProduct | null> => {
@@ -22,8 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata(product);
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { size } = await searchParams;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
@@ -54,7 +56,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(product)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(product, variations)) }}
       />
       <script
         type="application/ld+json"
@@ -65,6 +67,7 @@ export default async function ProductPage({ params }: Props) {
         related={related}
         initialReviews={reviews}
         initialVariations={variations}
+        initialSize={size ?? null}
       />
     </>
   );
