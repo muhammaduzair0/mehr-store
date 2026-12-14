@@ -6,6 +6,7 @@ import DiscoverCollection from "@/components/DiscoverCollection";
 import CategoryShowcase from "@/components/CategoryShowcase";
 import BestSellers from "@/components/BestSellers";
 import Reviews from "@/components/Reviews";
+import JournalHighlights from "@/components/JournalHighlights";
 import { DiscoverSkeleton, CategoryShowcaseSkeleton, BestSellersSkeleton } from "@/components/Skeletons";
 
 
@@ -93,6 +94,11 @@ export default function Home() {
       {/* BEST SELLERS */}
       <Suspense fallback={<BestSellersSkeleton />}>
         <BestSellers />
+      </Suspense>
+
+      {/* JOURNAL — direct links into the blog so Google discovers the posts */}
+      <Suspense fallback={null}>
+        <JournalHighlights />
       </Suspense>
 
       {/* REVIEWS */}
