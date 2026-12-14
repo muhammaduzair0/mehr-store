@@ -152,9 +152,11 @@ interface ProductClientProps {
   initialVariations: WCVariation[];
   /** From the ?size= query param, e.g. "30ml". */
   initialSize?: string | null;
+  /** Server-rendered price / at-a-glance / FAQ block, shown above reviews. */
+  details?: React.ReactNode;
 }
 
-export default function ProductClient({ product, related, initialReviews, initialVariations, initialSize }: ProductClientProps) {
+export default function ProductClient({ product, related, initialReviews, initialVariations, initialSize, details }: ProductClientProps) {
   const [activeImg, setActiveImg] = useState(0);
   const [size, setSize]         = useState<string | null>(null);
   const [variations, setVariations] = useState<WCVariation[]>(initialVariations);
@@ -482,6 +484,8 @@ export default function ProductClient({ product, related, initialReviews, initia
             </div>
           </div>
         )}
+
+        {details}
 
         <section className="section-sm reviews-section">
           <div className="sec-head reveal-up">

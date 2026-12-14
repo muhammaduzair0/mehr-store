@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
 import ProductClient from "../ProductClient";
+import ProductDetails from "@/components/ProductDetails";
 import { wc } from "@/lib/woocommerce";
 import type { WCProduct, WCVariation } from "@/lib/types";
 import { buildProductMetadata, buildProductJsonLd, buildProductBreadcrumbJsonLd, publicReview } from "@/lib/product-seo";
@@ -68,6 +69,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         initialReviews={reviews}
         initialVariations={variations}
         initialSize={size ?? null}
+        details={<ProductDetails product={product} variations={variations} />}
       />
     </>
   );

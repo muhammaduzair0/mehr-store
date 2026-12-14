@@ -3947,3 +3947,12 @@ textarea {
 .shop-seo-body a, .shop-seo-more a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .shop-seo-more { margin-top: 14px; font-size: .85rem; letter-spacing: .06em; }
 .pdp-compare { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* PDP: crawlable price / at-a-glance / FAQ block (components/ProductDetails.tsx) */
+.pdp-details { border-top: 1px solid var(--line); }
+.pdp-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+.pdp-details-grid .h-lg { margin-bottom: 16px; }
+.pdp-details-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.pdp-details-table th, .pdp-details-table td { text-align: left; padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pdp-details-table thead th { color: var(--muted); font-weight: 500; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+.pdp-details-table tbody th { color: var(--muted); font-weight: 400; width: 38%; }
