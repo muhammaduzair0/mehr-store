@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import MobileMenu from "@/components/MobileMenu";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
+import MetaPixel from "@/components/MetaPixel";
 import Analytics from "@/components/Analytics";
 import { SITE_URL } from "@/lib/site";
 import { CONTACT_EMAIL, INSTAGRAM_URL, TIKTOK_URL, FACEBOOK_URL } from "@/lib/contact";
@@ -91,6 +92,7 @@ export default function RootLayout({
     <html lang="en" className={`${hanken.variable} ${schibsted.variable} ${playfair.variable}`}>
       <body>
         <Analytics />
+        <MetaPixel />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

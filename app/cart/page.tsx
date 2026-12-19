@@ -1,5 +1,6 @@
 "use client";
 
+import { basket, track } from "@/lib/meta";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -131,6 +132,7 @@ export default function CartPage() {
   function goCheckout() {
     if (!items.length) return;
     setStep("checkout");
+    track("InitiateCheckout", basket(items, orderTotal));
     window.scrollTo(0, 0);
   }
   function backToCart() {
@@ -236,6 +238,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
     // So the account page's address form (and the next checkout) starts from
     // wherever this order actually shipped, not blank fields every time.
     AddressBook.set({ fn, ln, addr, city, zip, country: "Pakistan" });
+    track("Purchase", basket(items, Number(data.total ?? orderTotal)));
     Cart.clear();
     // A real route (not local state) so refreshing, sharing, or coming back
     // later still resolves — order_key proves ownership without requiring login.

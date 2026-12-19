@@ -1,3 +1,4 @@
+import { configured as hasPixel } from "@/lib/meta";
 import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/contact";
 
@@ -8,7 +9,7 @@ export const metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const LAST_UPDATED = "18 August 2026";
+const LAST_UPDATED = hasPixel ? "19 December 2026" : "18 August 2026";
 
 export default function PrivacyPage() {
   return (
@@ -63,9 +64,17 @@ export default function PrivacyPage() {
         <div className="policy-block">
           <h2 className="h-md" style={{ fontWeight: 300 }}>Sharing</h2>
           <p>
-            We don&apos;t sell your personal information. It&apos;s shared only with the services required to run
+            We don&apos;t sell your personal information. We share order details with the services required to run
             the store and get your order to you — our store platform and delivery partners.
           </p>
+          {hasPixel && (
+            <p>
+              If you allow advertising cookies, Meta Pixel shares page visits, product IDs,
+              cart and checkout activity, and purchase amounts with Meta to measure ads.
+              Meta may use cookies and browser identifiers to match activity to your account.
+              You can decline or change your choice at the top of this page.
+            </p>
+          )}
         </div>
 
         <div className="policy-block">

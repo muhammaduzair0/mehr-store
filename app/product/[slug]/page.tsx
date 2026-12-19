@@ -63,6 +63,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductBreadcrumbJsonLd(product)) }}
       />
+      <span hidden data-mehr-product={product.id} />
       <ProductClient
         product={product}
         related={related}

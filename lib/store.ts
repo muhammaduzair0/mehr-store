@@ -1,5 +1,6 @@
 "use client";
 
+import { basket, track } from "./meta";
 import { useSyncExternalStore } from "react";
 
 export type CartItem = {
@@ -136,6 +137,8 @@ export const Cart = {
       });
     }
     cartStore.set(cart);
+    const price = parseFloat(variation?.price ?? product.price) || 0;
+    track("AddToCart", basket([{ id: String(product.id), qty }], price * qty));
   },
 
   setQty(key: string, qty: number) {
