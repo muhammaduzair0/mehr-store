@@ -19,8 +19,15 @@ export function choose(value: "yes" | "no") {
 }
 
 let initialized = false;
-export function track(event: "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase",
-  params: Record<string, unknown> = {}) {
+// The Meta-managed Conversions API mirrors this Pixel. Use the WooCommerce
+// order ID for both deliveries, never the order key or customer details.
+const sentPurchases = new Set<string>();
+
+export function track(...args:
+  | [event: "PageView" | "ViewContent" | "AddToCart" | "InitiateCheckout", params?: Record<string, unknown>]
+  | [event: "Purchase", params: ReturnType<typeof basket>, orderId: number]
+) {
+  const [event, params = {}, orderId] = args;
   if (!configured || typeof window === "undefined" || choice() !== "yes") return;
   if (/^\/(account|order-confirmation)(\/|$)/.test(location.pathname) ||
       /[?&](key|token|email|password)=/i.test(location.search)) return;
@@ -44,7 +51,18 @@ export function track(event: "PageView" | "ViewContent" | "AddToCart" | "Initiat
       w.fbq("init", id);
       initialized = true;
     }
-    w.fbq("trackSingle", id, event, params);
+    if (event === "Purchase") {
+      if (!Number.isSafeInteger(orderId) || orderId < 1) return;
+      const eventID = "mehr-purchase-" + orderId;
+      const key = "mehr:sent:" + id + ":" + eventID;
+      if (sentPurchases.has(key)) return;
+      try { if (sessionStorage.getItem(key)) return; } catch { /* memory fallback */ }
+      w.fbq("trackSingle", id, event, params, { eventID });
+      sentPurchases.add(key);
+      try { sessionStorage.setItem(key, "1"); } catch { /* memory fallback */ }
+    } else {
+      w.fbq("trackSingle", id, event, params);
+    }
   } catch { /* Tracking must never interrupt checkout. */ }
 }
 

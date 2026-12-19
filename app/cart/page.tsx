@@ -218,7 +218,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
           country,
         },
         line_items: items.map((i) => ({
-          product_id: i.id,
+          product_id: Number(i.id),
           ...(i.variationId ? { variation_id: i.variationId } : {}),
           quantity: i.qty,
         })),
@@ -238,7 +238,7 @@ async function placeOrder(e: React.FormEvent<HTMLFormElement>) {
     // So the account page's address form (and the next checkout) starts from
     // wherever this order actually shipped, not blank fields every time.
     AddressBook.set({ fn, ln, addr, city, zip, country: "Pakistan" });
-    track("Purchase", basket(items, Number(data.total ?? orderTotal)));
+    track("Purchase", basket(items, Number(data.total ?? orderTotal)), Number(data.id));
     Cart.clear();
     // A real route (not local state) so refreshing, sharing, or coming back
     // later still resolves — order_key proves ownership without requiring login.
