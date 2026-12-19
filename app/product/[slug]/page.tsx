@@ -1,3 +1,4 @@
+import { ProductView } from "@/components/MetaPixel";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -63,7 +64,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductBreadcrumbJsonLd(product)) }}
       />
-      <span hidden data-mehr-product={product.id} />
+      <ProductView id={product.id} />
       <ProductClient
         product={product}
         related={related}

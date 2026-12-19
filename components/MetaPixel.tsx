@@ -21,10 +21,6 @@ export default function MetaPixel() {
     if (!configured || consent !== "yes" || last.current === path) return;
     last.current = path;
     track("PageView");
-    const product = document.querySelector<HTMLElement>("[data-mehr-product]");
-    if (path.startsWith("/product/") && product?.dataset.mehrProduct) {
-      track("ViewContent", { content_type: "product", content_ids: [product.dataset.mehrProduct] });
-    }
   }, [path, consent]);
 
   if (!configured || consent === undefined) return null;
@@ -48,4 +44,16 @@ export default function MetaPixel() {
       ))}
     </aside>
   );
+}
+
+// Product details can arrive after the layout during streamed navigation.
+export function ProductView({ id }: { id: number }) {
+  const consent = useSyncExternalStore(subscribe, choice, () => undefined);
+  const viewed = useRef<number | null>(null);
+  useEffect(() => {
+    if (consent !== "yes" || viewed.current === id) return;
+    viewed.current = id;
+    track("ViewContent", { content_type: "product", content_ids: [String(id)] });
+  }, [consent, id]);
+  return null;
 }
